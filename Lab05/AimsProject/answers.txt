@@ -1,0 +1,81 @@
+LAB 05 – OBJECT-ORIENTED TECHNIQUES
+
+Mục 4 – Cập nhật lớp Cart và CartTest
+
+Phương thức toString() nên có kiểu trả về là gì?
+
+Phương thức toString() có kiểu trả về là String vì mục đích của phương thức này là biểu diễn thông tin của đối tượng dưới dạng chuỗi. Phương thức được ghi đè từ lớp Object và có thể được sử dụng khi in thông tin của các đối tượng Media.
+
+Mục 6 – String, StringBuilder và StringBuffer
+
+So sánh thời gian thực thi khi nối chuỗi bằng toán tử +, StringBuffer và StringBuilder trong vòng lặp.
+
+Với 100.000 lần nối chuỗi, kết quả thực nghiệm thu được như sau:
+
+- String: 548 ms.
+- StringBuffer: 4 ms.
+- StringBuilder: 3 ms.
+
+String là kiểu dữ liệu bất biến nên khi nối chuỗi bằng toán tử + trong vòng lặp, nhiều đối tượng trung gian được tạo ra. StringBuffer và StringBuilder cho phép thay đổi nội dung chuỗi trực tiếp nên giảm số lượng đối tượng được tạo và có tốc độ nhanh hơn. StringBuffer có cơ chế đồng bộ hóa, trong khi StringBuilder không có cơ chế này nên thường nhanh hơn trong chương trình đơn luồng.
+
+Câu hỏi: Quan sát kết quả của GarbageCreator và NoGarbage. Giải thích sự khác biệt.
+
+Khi đọc file có 270.000 ký tự, GarbageCreator mất 3970 ms, trong khi NoGarbage sử dụng StringBuffer mất 417 ms.
+
+GarbageCreator sử dụng toán tử + để nối từng ký tự, tạo ra nhiều đối tượng String trung gian và làm tăng công việc của Garbage Collector. NoGarbage sử dụng phương thức append() của StringBuffer để xây dựng chuỗi, giúp giảm lượng đối tượng trung gian và cải thiện hiệu năng.
+
+Mục 14 – Constructor của lớp tổng thể và lớp cha
+
+Những lớp nào có quan hệ Aggregation với các lớp khác? Constructor của các lớp tổng thể có khởi tạo các thành phần tương ứng không?
+
+- Cart có quan hệ Aggregation với Media thông qua danh sách itemsOrdered.
+- Store có quan hệ Aggregation với Media thông qua danh sách itemsInStore.
+- CompactDisc có quan hệ Aggregation với Track thông qua danh sách tracks.
+
+Trong chương trình, các danh sách ArrayList được khởi tạo trực tiếp khi khai báo thuộc tính. Do đó, khi đối tượng được tạo bằng constructor, các danh sách tương ứng cũng được khởi tạo và có thể sử dụng ngay.
+
+Các constructor của lớp con sử dụng super() để gọi constructor của lớp cha, giúp tái sử dụng mã nguồn và tránh lặp lại việc khởi tạo các thuộc tính chung.
+
+Mục 15 – Đảm bảo tính duy nhất của phần tử trong danh sách
+
+Khi ghi đè phương thức equals(), điều gì xảy ra nếu đối tượng truyền vào không phải là một thể hiện của lớp Media?
+
+Nếu ép kiểu trực tiếp một đối tượng không thuộc kiểu Media sang Media, chương trình sẽ phát sinh ngoại lệ ClassCastException. Vì vậy, cần sử dụng toán tử instanceof để kiểm tra kiểu của đối tượng trước khi ép kiểu. Nếu đối tượng không thuộc kiểu Media hoặc có giá trị null, phương thức equals() trả về false.
+
+Trong chương trình AIMS, hai đối tượng Media được xem là bằng nhau nếu có cùng title. Hai đối tượng Track được xem là bằng nhau nếu có cùng title và length. Phương thức hashCode() cũng được ghi đè để đảm bảo tính nhất quán với equals().
+
+Mục 16 – Tính đa hình với phương thức toString()
+
+Điều gì xảy ra khi thêm các đối tượng CD, DVD và Book vào ArrayList<Media>, sau đó duyệt danh sách và gọi phương thức toString()?
+
+Mặc dù các phần tử trong danh sách được khai báo với kiểu Media, mỗi đối tượng vẫn có kiểu thực tế riêng là CompactDisc, DigitalVideoDisc hoặc Book.
+
+Khi gọi toString(), Java xác định phương thức cần thực thi dựa trên kiểu thực tế của đối tượng tại thời điểm chạy. Vì vậy, mỗi loại Media sẽ hiển thị thông tin theo cách riêng của nó.
+
+Đây là tính đa hình tại thời điểm chạy, được thực hiện thông qua cơ chế ghi đè phương thức và liên kết động. Nhờ đó, chương trình có thể xử lý nhiều loại Media bằng cùng một đoạn mã mà không cần phân biệt từng lớp cụ thể.
+
+Mục 17 – Sắp xếp các Media trong giỏ hàng
+
+Câu hỏi 1: Nếu sử dụng interface Comparable thay cho Comparator, lớp nào nên implements Comparable?
+
+Lớp Media nên implements Comparable<Media> vì đây là lớp cha chung của Book, DigitalVideoDisc và CompactDisc. Các lớp con có thể kế thừa phương thức compareTo() để sử dụng chung quy tắc sắp xếp.
+
+Câu hỏi 2: Cần triển khai phương thức compareTo() như thế nào để đáp ứng quy tắc sắp xếp mong muốn?
+
+Nếu sắp xếp theo title, trước tiên sử dụng String.compareTo() để so sánh title theo thứ tự bảng chữ cái. Nếu hai title bằng nhau, sử dụng Float.compare() để so sánh cost theo thứ tự giảm dần.
+
+Nếu chọn sắp xếp theo cost làm thứ tự mặc định, trước tiên so sánh cost theo thứ tự giảm dần. Khi cost bằng nhau, tiếp tục so sánh title theo thứ tự bảng chữ cái.
+
+Câu hỏi 3: Có thể sử dụng Comparable để cung cấp đồng thời hai quy tắc sắp xếp theo title rồi cost và theo cost rồi title không?
+
+Không thể cung cấp đồng thời hai thứ tự tự nhiên độc lập thông qua cùng một phương thức compareTo(). Comparable chỉ định nghĩa một thứ tự tự nhiên cho đối tượng.
+
+Để hỗ trợ nhiều quy tắc sắp xếp, nên sử dụng Comparator. Trong chương trình AIMS, hai lớp MediaComparatorByTitleCost và MediaComparatorByCostTitle được sử dụng để người dùng có thể lựa chọn cách sắp xếp phù hợp.
+
+Câu hỏi 4: Giả sử DVD có quy tắc sắp xếp khác với các loại Media còn lại, cụ thể là theo title, sau đó theo length giảm dần và cuối cùng theo cost. Cần sửa chương trình như thế nào?
+
+Có thể xây dựng một Comparator riêng dành cho DigitalVideoDisc. Comparator này lần lượt so sánh title theo thứ tự bảng chữ cái, length theo thứ tự giảm dần và cost theo thứ tự giảm dần.
+
+Nếu cần áp dụng quy tắc này cho danh sách chứa nhiều loại Media khác nhau, phải xác định thêm quy tắc nhất quán khi so sánh DVD với các loại Media khác. Không nên chỉ ghi đè compareTo() trong DigitalVideoDisc mà không xem xét các lớp còn lại, vì có thể vi phạm tính đối xứng và tính bắc cầu của phép so sánh.
+
+Sử dụng Comparator riêng giúp chương trình linh hoạt hơn và không làm thay đổi thứ tự tự nhiên của các đối tượng Media.
